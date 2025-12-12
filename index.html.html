@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Perfil Premium — Investidor Preguiçoso (Donut)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{--bg:#070707;--card:#0f0f10;--accent:#00c48c;--gold:#d4a721;--muted:#cfcfcf}
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:28px 12px;}
+  .wrap{width:100%;max-width:960px;background:linear-gradient(180deg,#0b0b0b,#071010);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.6);position:relative;}
+  .wrap::before{content:'';position:absolute;inset:-8px;border-radius:22px;box-shadow:0 0 50px rgba(0,196,140,0.06) inset;pointer-events:none;}
+  header{text-align:center;margin-bottom:10px}
+  h1{color:#ffd43b;margin:6px 0;font-size:28px}
+  p.lead{margin:0;color:var(--muted);opacity:.95}
+  .content{display:flex;gap:18px;margin-top:18px;align-items:flex-start}
+  .form{flex:1;background:var(--card);padding:16px;border-radius:12px}
+  .side{width:360px;min-width:260px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:16px;border-radius:12px}
+  .q{margin-bottom:12px}
+  .q h3{margin:0 0 8px;font-size:15px;color:#e8e8e8}
+  .opts{display:grid;grid-template-columns:1fr;gap:8px}
+  .opt{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.03);color:#ddd}
+  .opt.active{background:var(--accent);color:#000;font-weight:700;border-color:rgba(0,196,140,0.7)}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;padding:12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+  .btn.calc{background:var(--gold);color:#000}
+  .btn.clear{background:#222;color:#fff}
+  .result-box{background:rgba(0,0,0,0.35);padding:12px;border-radius:10px;margin-bottom:12px;text-align:center}
+  .score{font-size:20px;color:#ffd36b;font-weight:700}
+  .profile-name{font-size:18px;color:#fff;margin-top:8px;font-weight:700}
+  .desc{margin-top:8px;color:#dcdcdc;line-height:1.45}
+  .alloc{margin-top:12px;background:rgba(255,255,255,0.02);padding:12px;border-radius:8px}
+  .alloc p{margin:6px 0;color:#dcdcdc}
+  .chart-card{background:rgba(0,0,0,0.2);padding:12px;border-radius:10px;margin-top:12px;text-align:center}
+  .final-cta{display:block;margin-top:12px;background:var(--gold);color:#000;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;text-align:center}
+  .detail-box{margin-top:12px;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;color:#eaeaea}
+  footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:920px){.content{flex-direction:column}.side{width:100%}}
+</style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <h1>Perfil Premium — Investidor Preguiçoso</h1>
+      <p class="lead">Responda ao formulário e receba uma análise detalhada — com recomendação 2% / 3% / 5% e sugestão de carteira.</p>
+    </header>
+
+    <div class="content">
+      <div class="form" id="formArea">
+        <!-- questions here -->
+      </div>
+
+      <aside class="side">
+        <div class="result-box">
+          <div style="font-size:13px;color:#bfbfbf">Seu score</div>
+          <div class="score" id="score">- / 30</div>
+          <div class="profile-name" id="profile">Responda as perguntas</div>
+        </div>
+
+        <div class="chart-card" id="chartCard" style="display:none">
+          <canvas id="donutChart" width="300" height="300"></canvas>
+          <div style="margin-top:8px;color:#cfcfcf">Distribuição sugerida (visual)</div>
+        </div>
+
+        <div class="alloc" id="alloc">
+          <strong>Recomendação rápida</strong>
+          <p id="recAlloc">—</p>
+        </div>
+
+        <div class="detail-box" id="detailBox" style="display:none">
+          <strong>Detalhes do perfil</strong>
+          <div id="detailText" style="margin-top:8px;color:#e6e6e6"></div>
+        </div>
+
+        <a class="final-cta" id="whatsBtn" href="https://api.whatsapp.com/message/TCGHUGCDLDMPC1?autoload=1&app_absent=0" target="_blank">🔥 Ativar minha Fórmula</a>
+      </aside>
+    </div>
+
+    <footer>Resultados informativos — consulte um especialista para recomendações financeiras personalizadas.</footer>
+  </div>
+
+<script>
+// Questions and options (values A=0..D=3)
+const Q = [
+  {q:"1) Objetivo do investimento", o:["Preservar o dinheiro sem risco.","Crescimento moderado com algum risco.","Crescer médio/longo prazo aceitando riscos.","Maximizar retornos com risco elevado."]},
+  {q:"2) Prazo para usar esse dinheiro", o:["Menos de 1 ano.","Entre 1 e 3 anos.","Entre 3 e 5 anos.","Mais de 5 anos."]},
+  {q:"3) Como tu reage quando teus investimentos caem?", o:["Fico muito desconfortável e penso em vender.","Fico desconfortável, mas espero recuperar.","Entendo que é normal e continuo investindo.","Aproveito para comprar mais."]},
+  {q:"4) Se teu investimento cair 10% em um mês, tu…", o:["Vende e sai do risco.","Mantém pra ver se recupera.","Mantém e talvez compre mais.","Compra ainda mais."]},
+  {q:"5) Qual retorno tu espera?", o:["Igual ou um pouco acima da poupança.","Melhor que renda fixa comum, sem risco alto.","Retorno acima da média, aceitando oscilações.","Retornos bem altos, sabendo que pode perder bastante."]},
+  {q:"6) Tua experiência com investimentos", o:["Nenhuma.","Conheço um pouco de renda fixa.","Já investi em ações, FIIs, ETFs ou criptos.","Tenho experiência com vários tipos de ativos e entendo riscos."]},
+  {q:"7) Situação financeira", o:["Sem reserva de emergência e renda instável.","Tenho pequena reserva e renda moderada.","Tenho boa reserva e renda estável.","Tenho reserva grande e posso correr bastante risco."]},
+  {q:"8) Quanto teu emocional aguenta oscilações?", o:["Quase nada, fico ansiosa.","Aceito um pouco, mas não gosto muito.","Aceito bem.","Gosto de risco e de investimentos voláteis."]},
+  {q:"9) Se tu pudesse escolher apenas um tipo de carteira, qual seria?", o:["90% RF / 10% risco.","70% RF / 30% risco.","40% RF / 60% risco.","10% RF / 90% risco."]},
+  {q:"10) Ganhar dinheiro pra ti é mais sobre…", o:["Segurança.","Estabilidade.","Crescimento.","Crescimento acelerado e grandes oportunidades."]}
+];
+
+// inject questions
+const formArea = document.getElementById('formArea');
+Q.forEach((item,i)=>{
+  const div = document.createElement('div'); div.className='q';
+  const h = document.createElement('h3'); h.textContent = item.q; div.appendChild(h);
+  const opts = document.createElement('div'); opts.className='opts';
+  item.o.forEach((txt,j)=>{
+    const opt = document.createElement('div'); opt.className='opt'; opt.tabIndex=0; opt.dataset.val = j; opt.textContent = String.fromCharCode(65+j)+') '+txt;
+    opt.addEventListener('click', ()=>{
+      Array.from(opts.children).forEach(c=>c.classList.remove('active'));
+      opt.classList.add('active');
+    });
+    opts.appendChild(opt);
+  });
+  div.appendChild(opts);
+  formArea.appendChild(div);
+});
+
+// actions
+const actions = document.createElement('div'); actions.className='actions';
+actions.innerHTML = '<button class="btn calc" id="calcBtn">Calcular Perfil</button><button class="btn clear" id="clearBtn">Limpar</button>';
+formArea.appendChild(actions);
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('active'));
+  resetSide();
+});
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const answers = Array.from(document.querySelectorAll('.q')).map(q=>{
+    const sel = q.querySelector('.opt.active');
+    return sel ? Number(sel.dataset.val) : null;
+  });
+  if(answers.some(a=>a===null)){ alert('Por favor responda todas as perguntas.'); return; }
+  const total = answers.reduce((s,a)=>s+a,0);
+  showResults(total, answers);
+});
+
+function showResults(total, answers){
+  document.getElementById('score').textContent = total + ' / 30';
+  let profile='', desc='', recPerc='', allocText='', detailed='';
+  if(total <= 7){
+    profile='CONSERVADORA';
+    desc='Você prioriza segurança, preservação do capital e prioriza liquidez. Prefere retornos estáveis e evita alta volatilidade.';
+    recPerc='2% (Conservador)'; allocText='Renda fixa 90% / Renda variável 10%';
+    detailed = 'Sugestão: enfoque em renda fixa, títulos prefixados, Tesouro e fundos conservadores. Evitar exposição elevada a ações.';
+  } else if(total <= 15){
+    profile='MODERADA';
+    desc='Busca equilíbrio entre segurança e crescimento. Aceita alguma volatilidade para obter retornos maiores no médio prazo.';
+    recPerc='3% (Moderado)'; allocText='Renda fixa 70% / Renda variável 30%';
+    detailed = 'Sugestão: combinação de renda fixa e parcela em ações ou fundos multimercados. Diversificação é chave.';
+  } else if(total <= 23){
+    profile='ARROJADA';
+    desc='Tolerância a oscilações maior para buscar crescimento no longo prazo. Aceita correções de curto prazo.';
+    recPerc='5% (Arrojado)'; allocText='Renda fixa 40% / Renda variável 60%';
+    detailed = 'Sugestão: maior alocação em ações, ETFs e FIIs; rebalanceamento periódico e estratégia de custo médio.';
+  } else {
+    profile='SUPER ARROJADA';
+    desc='Foco em maximizar retornos, aceita alta volatilidade e perdas temporárias para ganhos maiores.';
+    recPerc='5%+ (Agressivo)'; allocText='Renda fixa 10% / Renda variável 90%';
+    detailed = 'Sugestão: carteira agressiva, possibilidade de alavancagem, investimentos alternativos e estratégias ativas.';
+  }
+
+  document.getElementById('profile').innerHTML = '<strong>'+profile+'</strong><div style="margin-top:6px;color:#ffd">'+desc+'</div>';
+  document.getElementById('recAlloc').innerHTML = `${allocText}<br><strong>Recomendação do método: ${recPerc}</strong>`;
+  document.getElementById('detailBox').style.display='block';
+  document.getElementById('detailText').innerHTML = `<strong>Descrição profunda:</strong><br>${detailed}<br><br><strong>Sugestão final:</strong> Considere combinar aportes regulares com rebalanceamento e acompanhamento semestral.`;
+
+  // prepare donut data: show suggested split RF vs RV
+  let rf=50, rv=50;
+  if(profile==='CONSERVADORA'){ rf=90; rv=10; }
+  else if(profile==='MODERADA'){ rf=70; rv=30; }
+  else if(profile==='ARROJADA'){ rf=40; rv=60; }
+  else { rf=10; rv=90; }
+
+  drawDonut([rf, rv]);
+  document.getElementById('chartCard').style.display='block';
+}
+
+let donutChart = null;
+function drawDonut(values){
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  if(donutChart) donutChart.destroy();
+  donutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Renda Fixa', 'Renda Variável'],
+      datasets: [{
+        data: values,
+        backgroundColor: ['#00c48c', '#ffd36b'],
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      cutout: '60%',
+      plugins: { legend: { position: 'bottom', labels:{color:'#dcdcdc'} } }
+    }
+  });
+}
+
+function resetSide(){
+  document.getElementById('score').textContent = '- / 30';
+  document.getElementById('profile').textContent = 'Responda as perguntas';
+  document.getElementById('recAlloc').textContent = '—';
+  document.getElementById('detailBox').style.display='none';
+  if(donutChart) donutChart.destroy();
+  document.getElementById('chartCard').style.display='none';
+}
+
+// init
+resetSide();
+</script>
+</body>
+</html>
